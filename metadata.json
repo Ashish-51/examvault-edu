@@ -1,0 +1,6 @@
+{
+  "name": "ExamVault",
+  "description": "Find previous year question papers, notes, study materials, and customized important questions from top universities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

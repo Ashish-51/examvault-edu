@@ -1,0 +1,150 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+  role      String   @default("USER") // USER or ADMIN
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  downloads Download[]
+}
+
+model University {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  courses   Course[]
+  papers    QuestionPaper[]
+}
+
+model Course {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  universityId String
+  university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  semesters    Semester[]
+  papers       QuestionPaper[]
+}
+
+model Semester {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  subjects  Subject[]
+  papers    QuestionPaper[]
+  notes     Note[]
+
+  @@unique([courseId, slug])
+}
+
+model Subject {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  semesterId  String
+  semester    Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  papers            QuestionPaper[]
+  notes             Note[]
+  importantQuestions ImportantQuestion[]
+}
+
+model QuestionPaper {
+  id           String   @id @default(cuid())
+  title        String
+  slug         String   @unique
+  year         Int
+  pdfUrl       String
+  downloads    Int      @default(0)
+  
+  universityId String
+  university   University @relation(fields: [universityId], references: [id])
+  
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id])
+  
+  semesterId   String
+  semester     Semester @relation(fields: [semesterId], references: [id])
+  
+  subjectId    String
+  subject      Subject  @relation(fields: [subjectId], references: [id])
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  userDownloads Download[]
+}
+
+model Note {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String?
+  pdfUrl      String
+  downloads   Int      @default(0)
+  
+  semesterId  String
+  semester    Semester @relation(fields: [semesterId], references: [id])
+  
+  subjectId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  userDownloads Download[]
+}
+
+model ImportantQuestion {
+  id          String   @id @default(cuid())
+  question    String
+  answer      String   @db.Text
+  marks       Int
+  
+  subjectId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Download {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  
+  paperId   String?
+  paper     QuestionPaper? @relation(fields: [paperId], references: [id])
+  
+  noteId    String?
+  note      Note?    @relation(fields: [noteId], references: [id])
+  
+  createdAt DateTime @default(now())
+}
